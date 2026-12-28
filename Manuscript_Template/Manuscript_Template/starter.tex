@@ -1,0 +1,37 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\newcommand{\shorttitle}{Short running title}
+\newcommand{\status}{Draft}
+\begin{document}
+\paperheading{Your research title}{Author names, affiliations and corresponding email}
+\textbf{Abstract.} State the problem, method, main quantitative finding and implication.
+\par\textbf{Keywords}\quad Add three to five terms.
+\section{Introduction}
+Explain the research gap and state your contribution.
+% Example citation syntax: \cite{boyd2004}
+\section{Model and assumptions}
+Define variables, units, assumptions and the governing equations.
+% \begin{equation}\label{eq:model} y'=f(t,y) \end{equation}
+\section{Mathematical analysis}
+% Change theorem to lemma or proposition where appropriate.
+\begin{theorem}\label{main}
+State all hypotheses and the conclusion.
+\end{theorem}
+\begin{proof}
+Supply the argument for Theorem~\ref{main}.
+\end{proof}
+\section{Numerical methods}
+Specify the algorithm, parameter sources, convergence checks and software versions.
+\section{Results and discussion}
+Report estimates and uncertainty. Compare results with analytical benchmarks.
+% \begin{figure}[ht]
+% \centering\includegraphics[width=.9\linewidth]{capacity.pdf}
+% \caption{Explain the axes and the result.}\label{fig:result}
+% \end{figure}
+\section{Conclusion}
+Summarise the finding, limitations and scope for further work.
+\paragraph{Data and code availability.} Give a stable link and version where permitted.
+% After adding citations, uncomment both lines below.
+% \bibliographystyle{plain}
+% \bibliography{references}
+\end{document}

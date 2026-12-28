@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\input{preamble}
+\newcommand{\shorttitle}{Production under uncertain capacity}
+\newcommand{\status}{Worked example}
+\begin{document}
+\paperheading{How much does average capacity overstate expected profit?}{An illustrative study in optimisation and Monte Carlo estimation}
+\textbf{Abstract.}
+We compare two ways of estimating profit when a producer observes available capacity before deciding how much to make. Substituting mean capacity into the optimal profit function gives 56.50 units. Averaging optimal profit over a uniform capacity distribution gives 53.85 units. We derive the difference analytically and use repeated simulations to examine the coverage of confidence intervals for the mean.
+
+\textbf{Keywords}\quad constrained optimisation, uncertainty, simulation
+\section{Introduction}
+Capacity shortages reduce output, but surplus capacity has no value once both products reach their individual profit maxima. How large is the resulting discrepancy between profit at average capacity and average profit? We study this question with a hypothetical model that permits fractional production quantities.
+\section{Model formulation}
+Let $C$ be uniformly distributed on $[4,12]$. At a realised capacity $c$, choose quantities $x,y$ to obtain
+\begin{equation}\label{opt}
+ V(c)=\max_{x,y\ge0,\ x+y\le c}\{12x+10y-x^2-y^2\}.
+\end{equation}
+The feasible region is convex and the objective is strictly concave, so the maximiser is unique \cite{boyd2004}.
+\begin{lemma}\label{allocation}
+For $u=\min(c,11)$, the optimal allocation is $((u+1)/2,(u-1)/2)$.
+\end{lemma}
+\begin{proof}
+The objective equals $61-(x-6)^2-(y-5)^2$. For $c\ge11$ the unconstrained solution $(6,5)$ is feasible. Otherwise an optimum with unused capacity could be improved by moving towards $(6,5)$. Substituting $y=c-x$ into \eqref{opt} gives derivative $2+2c-4x$. Its zero gives the stated allocation, which is feasible for $4\le c<11$.
+\end{proof}
+\newpage
+\section{Analytical benchmark}
+\begin{theorem}\label{gap}
+The difference $V(\E[C])-\E[V(C)]$ is $127/48$ profit units.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{allocation}, $V(c)=61-\frac12\max(11-c,0)^2$. The density is $1/8$, so
+\begin{align}
+ \E[V(C)]&=61-\frac1{16}\int_4^{11}(11-c)^2\,dc \notag\\
+ &=61-\frac{343}{48}=\frac{2585}{48}.\label{mean}
+\end{align}
+Since $\E[C]=8$, we obtain $V(8)=56.5$. Subtracting \eqref{mean} gives the result.
+\end{proof}
+Two probabilities provide additional checks. Profit falls below 53 precisely when capacity falls below 7. Profit reaches 61 whenever capacity reaches 11 or more. The corresponding probabilities are $3/8$ and $1/8$.
+\section{Numerical methodology}
+We use independent uniform draws and a normal approximation for the sample mean \cite{robert2004}. For a sample standard deviation $s$ and sample size $n$, the estimated standard error is $s/\sqrt n$.
+\begin{algorithm}[Monte Carlo estimation]\label{mc}
+Given $n\ge2$ and a random seed, proceed as follows.
+\begin{enumerate}
+\item Draw $C_1,\ldots,C_n$ independently from the uniform distribution on $[4,12]$.
+\item Compute $P_i=V(C_i)$ for each draw.
+\item Calculate $\bar P=n^{-1}\sum_i P_i$ and $s^2=(n-1)^{-1}\sum_i(P_i-\bar P)^2$.
+\item Return $\bar P$, the interval $\bar P\pm 1.96s/\sqrt n$ and the sample fractions below 53 and equal to 61.
+\end{enumerate}
+\end{algorithm}
+We ran Algorithm~\ref{mc} with 100,000 draws and seed 2026. To estimate coverage, we also generated 1,000 independent streams using NumPy's \texttt{SeedSequence} with seed 721. Each stream supplied 100,000 draws. We counted how often the resulting interval contained the exact mean in \eqref{mean}.
+\newpage
+\section{Results and interpretation}
+\begin{table}[ht]
+\centering
+\caption{Analytical benchmarks and estimates for seed 2026.}\label{results}
+\begin{tabular}{lrr}\toprule
+Quantity & Exact (rounded) & Simulated\\\midrule
+Mean profit & 53.854167 & 53.808068\\
+Probability of profit below 53 & 0.375000 & 0.377040\\
+Probability of maximum profit & 0.125000 & 0.124380\\\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{capacity.pdf}
+\caption{The left panel shows the profit threshold. The right panel shows estimates from overlapping prefixes of one sample. The shaded intervals are pointwise.}\label{fig}
+\end{figure}
+
+The 95\% interval $[53.762427,53.853709]$ narrowly missed the exact mean in Table~\ref{results}. Across independent repetitions, 944 of 1,000 intervals covered the mean. The overlapping estimates in Figure~\ref{fig} cannot be treated as independent repetitions.
+\section{Conclusion}
+Theorem~\ref{gap} quantifies the cost of replacing random capacity by its mean in this model. The difference of about 2.65 units depends on the assumed distribution and the ability to adjust production after observing capacity. Planning before capacity is revealed would require a different decision model.
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}
