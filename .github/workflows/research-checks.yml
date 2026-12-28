@@ -20,7 +20,7 @@ jobs:
         run: |
           for folder in RK4_Study Damped_Oscillator Oscillator_Sensitivity Production_Optimisation Monte_Carlo_Capacity; do
             echo "Testing $folder"
-            (cd "$folder" && ls test_*.py && python -m unittest discover -v)
+            (cd "$folder/$folder" && ls test_*.py && python -m unittest discover -v)
           done
 
   regression:
@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends r-base-core
       - name: Verify tree volume analysis
-        working-directory: R_Tree_Volume
+        working-directory: R_Tree_Volume/R_Tree_Volume
         run: |
           Rscript --vanilla analysis.R
           test -s figure.pdf
@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended
       - name: Compile both documents and check references
-        working-directory: Manuscript_Template
+        working-directory: Manuscript_Template/Manuscript_Template
         run: |
           for doc in manuscript starter; do
             pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$doc.tex"
