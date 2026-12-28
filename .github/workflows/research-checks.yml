@@ -1,0 +1,63 @@
+name: Research checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install numpy scipy matplotlib
+      - name: Test five numerical projects
+        shell: bash
+        run: |
+          for folder in RK4_Study Damped_Oscillator Oscillator_Sensitivity Production_Optimisation Monte_Carlo_Capacity; do
+            echo "Testing $folder"
+            (cd "$folder" && ls test_*.py && python -m unittest discover -v)
+          done
+
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends r-base-core
+      - name: Verify tree volume analysis
+        working-directory: R_Tree_Volume
+        run: |
+          Rscript --vanilla analysis.R
+          test -s figure.pdf
+          test -s coefficients.csv
+
+  manuscript:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended
+      - name: Compile both documents and check references
+        working-directory: Manuscript_Template
+        run: |
+          for doc in manuscript starter; do
+            pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$doc.tex"
+            if grep -Fq '\bibdata' "$doc.aux"; then
+              bibtex "$doc"
+              pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$doc.tex"
+            fi
+            pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$doc.tex"
+            test -s "$doc.pdf"
+            if grep -Ei 'undefined (references|citations)|multiply defined' "$doc.log"; then
+              exit 1
+            fi
+          done
