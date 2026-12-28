@@ -1,0 +1,29 @@
+
+Call:
+lm(formula = log(volume) ~ log(diameter) + log(height), data = d)
+
+Residuals:
+      Min        1Q    Median        3Q       Max 
+-0.168561 -0.048488  0.002431  0.063637  0.129223 
+
+Coefficients:
+              Estimate Std. Error t value Pr(>|t|)    
+(Intercept)   -6.63162    0.79979  -8.292 5.06e-09 ***
+log(diameter)  1.98265    0.07501  26.432  < 2e-16 ***
+log(height)    1.11712    0.20444   5.464 7.81e-06 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 0.08139 on 28 degrees of freedom
+Multiple R-squared:  0.9777,	Adjusted R-squared:  0.9761 
+F-statistic: 613.2 on 2 and 28 DF,  p-value: < 2.2e-16
+
+Analysis of Variance Table
+
+Model 1: log(volume) ~ log(diameter)
+Model 2: log(volume) ~ log(diameter) + log(height)
+  Res.Df     RSS Df Sum of Sq     F    Pr(>F)    
+1     29 0.38324                                 
+2     28 0.18546  1   0.19778 29.86 7.805e-06 ***
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
